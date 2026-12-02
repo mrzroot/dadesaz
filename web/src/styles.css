@@ -14,6 +14,20 @@
   --teal: #0f766e;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --bg: #12101a;
+    --surface: #1b1826;
+    --surface-alt: #242033;
+    --border: #322c47;
+    --text: #f3f0ea;
+    --muted: #b5adc9;
+    --indigo: #818cf8;
+    --terracotta: #fb923c;
+    --teal: #2dd4bf;
+  }
+}
+
 [data-theme="dark"] {
   --bg: #12101a;
   --surface: #1b1826;

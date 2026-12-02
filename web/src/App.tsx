@@ -56,8 +56,17 @@ function DadesazLogo() {
 }
 
 export function App() {
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem("dadesaz_lang") as Lang) || "fa");
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [lang, setLang] = useState<Lang>(() => {
+    const q = new URLSearchParams(window.location.search).get("lang");
+    if (q === "fa" || q === "en") return q;
+    const saved = localStorage.getItem("dadesaz_lang");
+    if (saved === "fa" || saved === "en") return saved;
+    return /^fa/i.test(navigator.language || "") ? "fa" : "en";
+  });
+  const [theme, setTheme] = useState<"auto" | "light" | "dark">(() => {
+    const th = localStorage.getItem("dadesaz_theme");
+    return th === "light" || th === "dark" || th === "auto" ? th : "auto";
+  });
   const [view, setView] = useState<"intro" | "app">("intro");
   const [online, setOnline] = useState(false);
 
@@ -79,6 +88,7 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("dadesaz_theme", theme);
   }, [theme]);
 
   useEffect(() => {
@@ -158,8 +168,8 @@ export function App() {
           <a className="ds-btn" href="https://github.com/mrzroot/dadesaz" target="_blank" rel="noreferrer">
             GitHub
           </a>
-          <button className="ds-btn" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label="Toggle theme">
-            {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
+          <button className="ds-btn" onClick={() => setTheme(theme === "auto" ? "light" : theme === "light" ? "dark" : "auto")} aria-label="Toggle theme">
+            {theme === "light" ? <Sun size={16} /> : theme === "dark" ? <Moon size={16} /> : <span>Auto</span>}
           </button>
           <button className="ds-btn" dir="auto" onClick={() => setLang(lang === "fa" ? "en" : "fa")} aria-label="Toggle language">
             <Languages size={16} /> <bdi dir="auto">{lang === "fa" ? "English" : "فارسی"}</bdi>
