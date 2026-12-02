@@ -1,8 +1,15 @@
+<p align="center"><img src=".github/assets/banner.svg" alt="DADEHSAZ — Realistic Test Data. Zero Real Personal Data." width="100%"></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License Apache-2.0" src="https://img.shields.io/github/license/mrzroot/dadesaz?style=flat-square"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3730a3?style=flat-square">
+  <img alt="FastAPI &amp; SQLite" src="https://img.shields.io/badge/exporters-JSONL%20%7C%20SQL%20%7C%20SQLite-0f766e?style=flat-square">
+  <a href="https://github.com/mrzroot/dadesaz/commits"><img alt="Last commit" src="https://img.shields.io/github/last-commit/mrzroot/dadesaz?style=flat-square"></a>
+</p>
+
+<p align="center"><a href="https://mrzroot.github.io/dadesaz/?lang=en">Website &amp; Workshop</a> · <a href="https://mrzroot.github.io/dadesaz/?lang=fa">سایت فارسی</a> · <a href="README.fa.md">فارسی</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="CONTRIBUTING.md">Contributing</a></p>
+
 # DADEHSAZ — Realistic Test Data. Zero Real Personal Data.
-
-[Project showcase](https://mrzroot.github.io/dadesaz/?lang=en)
-
-[فارسی (Persian README)](./README.fa.md)
 
 DADEHSAZ is a local-first Persian synthetic data factory built in Python 3.11+ with Pydantic, Faker, Typer, FastAPI, SQLite, and React/TypeScript.
 

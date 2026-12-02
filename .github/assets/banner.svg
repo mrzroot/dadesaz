@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">DADEHSAZ · داده‌ساز</title>
+  <desc id="d">Deterministic, relational Persian synthetic data factory with Jalali dates and FastAPI/SQLite exporters.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#100e1c" />
+      <stop offset="1" stop-color="#1c1830" />
+    </linearGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#818cf8" />
+      <stop offset="1" stop-color="#fb923c" />
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#818cf8" stroke-opacity=".07" />
+    </pattern>
+  </defs>
+  <style>
+    .ttl{font:800 72px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#f5f3ff;letter-spacing:-1px}
+    .tag{font:500 25px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#d6d0ea}
+    .fa{font:500 23px Vazirmatn,Tahoma,"Segoe UI",sans-serif;fill:#b4abcf}
+    .mono{font:700 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#c7d2fe}
+    .bar{animation:slide 6s ease-in-out infinite alternate}
+    .cur{animation:blink 1.1s steps(1) infinite}
+    .orb{animation:float 7s ease-in-out infinite alternate;transform-origin:1090px 160px}
+    @keyframes slide{from{transform:translateX(0)}to{transform:translateX(420px)}}
+    @keyframes blink{50%{opacity:0}}
+    @keyframes float{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+    @media (prefers-reduced-motion: reduce){.bar,.cur,.orb{animation:none}}
+  </style>
+  <rect width="1280" height="320" rx="24" fill="url(#bg)" />
+  <rect width="1280" height="320" rx="24" fill="url(#grid)" />
+  <g class="orb">
+    <circle cx="1090" cy="160" r="112" fill="url(#ac)" opacity=".15" />
+    <rect x="980" y="76" width="96" height="58" rx="10" fill="#231e3a" stroke="#818cf8" stroke-width="2.5" />
+    <rect x="1104" y="76" width="96" height="58" rx="10" fill="#231e3a" stroke="#2dd4bf" stroke-width="2.5" />
+    <rect x="1028" y="182" width="124" height="62" rx="12" fill="#2b2133" stroke="#fb923c" stroke-width="2.5" />
+    <path d="M1028 134 L1065 182 M1152 134 L1115 182" stroke="url(#ac)" stroke-width="2.5" stroke-dasharray="6 5" />
+    <text x="1028" y="110" text-anchor="middle" class="mono">users</text>
+    <text x="1152" y="110" text-anchor="middle" class="mono">items</text>
+    <text x="1090" y="218" text-anchor="middle" class="mono">orders · seed</text>
+  </g>
+  <text x="64" y="148" class="ttl">dadesaz<tspan class="cur" fill="#fb923c">_</tspan></text>
+  <text x="64" y="200" class="tag">Deterministic, relational Persian synthetic data factory &amp; FastAPI service.</text>
+  <text x="64" y="248" class="fa" direction="rtl" text-anchor="end">کارخانه تولید دادهٔ مصنوعی فارسی رابطه‌ای با تاریخ جلالی و خروجی SQL/JSONL</text>
+  <rect x="64" y="280" width="760" height="4" rx="2" fill="#ffffff" opacity=".07" />
+  <rect class="bar" x="64" y="280" width="340" height="4" rx="2" fill="url(#ac)" />
+</svg>
