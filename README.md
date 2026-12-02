@@ -1,0 +1,28 @@
+# DADEHSAZ — Realistic Test Data. Zero Real Personal Data.
+
+[فارسی (Persian README)](./README.fa.md)
+
+DADEHSAZ is a local-first Persian synthetic data factory built in Python 3.11+ with Pydantic, Faker, Typer, FastAPI, SQLite, and React/TypeScript.
+
+## Key Capabilities
+- **Persian Localization Engine**: Authentic Persian names, addresses, provinces/cities, Toman/Rial formatting, ZWNJ-clean prose, and exact bidirectional Jalali (`1405-09-11` / `۱۱ آذر ۱۴۰۵`) date generation.
+- **Deterministic Relational Engine**: Seeded RNG with topological foreign-key ordering (`1:N` and `M:N`), uniqueness enforcement, null rates, and weighted/normal distributions.
+- **10 Built-In Domain Templates**: `ecommerce`, `inventory`, `crm`, `online_shop`, `customer_support`, `subscriptions`, `saas`, `booking`, `education`, `employees`.
+- **Multi-Format Exporters**: JSON, JSONL, CSV, SQL (`CREATE TABLE` + `INSERT`), SQLite, and optional Parquet.
+- **Privacy & Safety by Design**: Non-routable `0900-000-XXXX` phones, `TEST-IR-...` synthetic national identifiers, `0000-TEST-...` payment card placeholders, and `.example.invalid` emails.
+
+## Quickstart
+```bash
+pip install -e ".[dev]"
+dadesaz init
+dadesaz templates list
+dadesaz schema validate ./schema.yaml
+dadesaz generate --schema ./schema.yaml --count 10000 --seed 42 --format jsonl
+dadesaz export --input ./dataset.jsonl --format sql
+dadesaz inspect ./dataset.jsonl
+dadesaz benchmark
+dadesaz serve
+```
+
+## License
+Apache-2.0 — see [LICENSE](./LICENSE), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/INSTALL.md](./docs/INSTALL.md), and [docs/USER_GUIDE.md](./docs/USER_GUIDE.md).

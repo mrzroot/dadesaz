@@ -1,0 +1,32 @@
+name: persian_shop_demo
+seed: 42
+tables:
+  - name: customers
+    count: 20
+    fields:
+      - name: id
+        type: int
+        unique: true
+      - name: full_name
+        type: full_name
+      - name: phone
+        type: phone
+      - name: city
+        type: city
+      - name: joined_jalali
+        type: jalali_date
+  - name: orders
+    count: 50
+    fields:
+      - name: id
+        type: int
+        unique: true
+      - name: customer_id
+        type: fk
+        references:
+          table: customers
+          field: id
+      - name: total_toman
+        type: price_toman
+      - name: ordered_at
+        type: jalali_date

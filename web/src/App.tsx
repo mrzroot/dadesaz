@@ -1,0 +1,363 @@
+import React, { useEffect, useState } from "react";
+import {
+  CheckCircle2,
+  Database,
+  Download,
+  FlaskConical,
+  Languages,
+  Moon,
+  Play,
+  ShieldAlert,
+  Sun,
+  Table as TableIcon,
+} from "lucide-react";
+import { dict, Lang } from "./i18n";
+
+interface TemplateSummary {
+  name: string;
+  title_fa: string;
+  title_en: string;
+  tables: string[];
+}
+
+const FALLBACK_TEMPLATES: TemplateSummary[] = [
+  { name: "ecommerce", title_fa: "تجارت الکترونیک (فروشگاه و سفارش‌ها)", title_en: "E-Commerce", tables: ["customers", "products", "orders"] },
+  { name: "inventory", title_fa: "انبارداری و زنجیره تأمین", title_en: "Inventory", tables: ["warehouses", "stock_items"] },
+  { name: "crm", title_fa: "مدیریت ارتباط با مشتری (CRM)", title_en: "CRM", tables: ["accounts", "contacts"] },
+  { name: "online_shop", title_fa: "فروشگاه اینترنتی و سبد خرید", title_en: "Online Shop", tables: ["shoppers", "invoices"] },
+  { name: "customer_support", title_fa: "پشتیبانی مشتریان و تیکت‌ها", title_en: "Customer Support", tables: ["agents", "tickets"] },
+  { name: "subscriptions", title_fa: "سامانه اشتراک و تمدید دوره‌ای", title_en: "Subscriptions", tables: ["plans", "subscribers"] },
+  { name: "saas", title_fa: "پلتفرم نرم‌افزار ابری (SaaS)", title_en: "SaaS", tables: ["workspaces", "members"] },
+  { name: "booking", title_fa: "سامانه رزرواسیون و نوبت‌دهی", title_en: "Booking", tables: ["venues", "reservations"] },
+  { name: "education", title_fa: "پلتفرم آموزش آنلاین و دوره‌ها", title_en: "Education", tables: ["courses", "enrollments"] },
+  { name: "employees", title_fa: "منابع انسانی و مدیریت کارکنان", title_en: "Employees", tables: ["departments", "staff"] },
+];
+
+const FALLBACK_DATA: Record<string, Record<string, unknown>[]> = {
+  customers: [
+    { id: 1, full_name: "سارا زارع", phone: "0900-000-4182", national_id: "TEST-IR-49182034", city: "تهران", joined_jalali: "1404-08-14" },
+    { id: 2, full_name: "امیر محمدی", phone: "0900-000-7721", national_id: "TEST-IR-77201944", city: "مشهد", joined_jalali: "1404-11-02" },
+    { id: 3, full_name: "نگار رضایی", phone: "0900-000-1953", national_id: "TEST-IR-19538810", city: "اصفهان", joined_jalali: "1405-02-19" },
+  ],
+  orders: [
+    { id: 1, customer_id: 1, status: "پرداخت‌شده", total_toman: 1450000, payment_card_test: "0000-TEST-4812-9031", order_date_jalali: "1405-04-11" },
+    { id: 2, customer_id: 2, status: "در حال ارسال", total_toman: 890000, payment_card_test: "0000-TEST-1182-5540", order_date_jalali: "1405-06-23" },
+  ],
+};
+
+function DadesazLogo() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect x="3" y="4" width="30" height="28" rx="7" fill="#3730a3" />
+      <path d="M10 12h16M10 18h10M10 24h14" stroke="#faf7f2" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="25" cy="18" r="3" fill="#fb923c" />
+    </svg>
+  );
+}
+
+export function App() {
+  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem("dadesaz_lang") as Lang) || "fa");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [view, setView] = useState<"intro" | "app">("intro");
+  const [online, setOnline] = useState(false);
+
+  const [templates, setTemplates] = useState<TemplateSummary[]>(FALLBACK_TEMPLATES);
+  const [selectedTpl, setSelectedTpl] = useState("ecommerce");
+  const [count, setCount] = useState(12);
+  const [seed, setSeed] = useState(42);
+  const [tables, setTables] = useState<Record<string, Record<string, unknown>[]>>(FALLBACK_DATA);
+  const [activeTable, setActiveTable] = useState<string>("customers");
+  const [busy, setBusy] = useState(false);
+
+  const t = dict[lang];
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+    localStorage.setItem("dadesaz_lang", lang);
+  }, [lang]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/templates");
+        if (!res.ok) return;
+        const json = await res.json();
+        setTemplates(json.templates || FALLBACK_TEMPLATES);
+        setOnline(true);
+      } catch {
+        setOnline(false);
+      }
+    })();
+  }, []);
+
+  const handleGenerate = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ template: selectedTpl, count, seed }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setTables(json.tables);
+        const first = Object.keys(json.tables)[0];
+        if (first) setActiveTable(first);
+        setOnline(true);
+      }
+    } catch {
+      setOnline(false);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDownload = async (fmt: "jsonl" | "sql") => {
+    if (!online) return;
+    const res = await fetch("/api/export", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ template: selectedTpl, count, seed, format: fmt }),
+    });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${selectedTpl}.${fmt}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const tableNames = Object.keys(tables);
+  const currentRows = tables[activeTable] || (tableNames[0] ? tables[tableNames[0]] : []);
+  const columns = currentRows.length > 0 ? Object.keys(currentRows[0]) : [];
+
+  return (
+    <div className="ds-shell">
+      <nav className="ds-nav">
+        <div className="ds-brand">
+          <DadesazLogo />
+          <div>
+            <div>{t.brand}</div>
+            <div style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 400 }}>{t.tagline}</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <button className={`ds-btn ${view === "intro" ? "ds-btn-primary" : ""}`} onClick={() => setView("intro")}>
+            <FlaskConical size={16} /> {t.navIntro}
+          </button>
+          <button className={`ds-btn ${view === "app" ? "ds-btn-primary" : ""}`} onClick={() => setView("app")}>
+            <Database size={16} /> {t.navApp}
+          </button>
+          <a className="ds-btn" href="https://github.com/mrzroot/dadesaz" target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <button className="ds-btn" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label="Toggle theme">
+            {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
+          </button>
+          <button className="ds-btn" dir="auto" onClick={() => setLang(lang === "fa" ? "en" : "fa")} aria-label="Toggle language">
+            <Languages size={16} /> <bdi dir="auto">{lang === "fa" ? "English" : "فارسی"}</bdi>
+          </button>
+        </div>
+      </nav>
+
+      {view === "intro" ? (
+        <>
+          <section className="ds-hero">
+            <div>
+              <span className="ds-pill">{t.heroBadge}</span>
+              <h1 style={{ fontSize: "clamp(1.85rem, 3.4vw, 2.7rem)", lineHeight: 1.35, margin: "14px 0" }}>
+                {t.heroTitle}
+              </h1>
+              <p style={{ color: "var(--muted)", fontSize: "1.02rem", marginBottom: 20 }}>{t.heroDesc}</p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                <button className="ds-btn ds-btn-primary" onClick={() => setView("app")}>
+                  <Play size={16} /> {t.openApp}
+                </button>
+              </div>
+              <div className="ds-card" style={{ marginTop: 20, borderColor: "var(--terracotta)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, color: "var(--terracotta)" }}>
+                  <ShieldAlert size={17} /> {t.safetyTitle}
+                </div>
+                <p style={{ margin: "6px 0 0", fontSize: "0.88rem", color: "var(--muted)" }}>{t.safetyDesc}</p>
+              </div>
+            </div>
+
+            <div className="ds-card">
+              <strong style={{ display: "block", marginBottom: 12 }}>{t.erTitle}</strong>
+              <svg viewBox="0 0 540 230" width="100%" aria-label="Relational Persian Schema Diagram">
+                <rect x="16" y="20" width="150" height="88" rx="10" fill="var(--surface-alt)" stroke="var(--indigo)" strokeWidth="2" />
+                <text x="91" y="45" textAnchor="middle" fill="var(--indigo)" fontSize="13" fontWeight="700">customers</text>
+                <text x="91" y="66" textAnchor="middle" fill="var(--text)" fontSize="10">id • full_name (FA)</text>
+                <text x="91" y="83" textAnchor="middle" fill="var(--muted)" fontSize="10">0900-000-XXXX • TEST-IR</text>
+
+                <rect x="366" y="20" width="154" height="88" rx="10" fill="var(--surface-alt)" stroke="var(--teal)" strokeWidth="2" />
+                <text x="443" y="45" textAnchor="middle" fill="var(--teal)" fontSize="13" fontWeight="700">products</text>
+                <text x="443" y="66" textAnchor="middle" fill="var(--text)" fontSize="10">id • title (FA)</text>
+                <text x="443" y="83" textAnchor="middle" fill="var(--muted)" fontSize="10">price_toman • in_stock</text>
+
+                <rect x="172" y="132" width="196" height="86" rx="12" fill="var(--surface-alt)" stroke="var(--terracotta)" strokeWidth="2" />
+                <text x="270" y="158" textAnchor="middle" fill="var(--terracotta)" fontSize="13" fontWeight="700">orders (Seed=42)</text>
+                <text x="270" y="178" textAnchor="middle" fill="var(--text)" fontSize="10">customer_id (1:N FK) • product_ids (M:N)</text>
+                <text x="270" y="196" textAnchor="middle" fill="var(--muted)" fontSize="10">jalali_date: 1405-04-11</text>
+
+                <path d="M91 108 L215 132" stroke="var(--indigo)" strokeWidth="2.2" className="er-flow" fill="none" />
+                <path d="M443 108 L325 132" stroke="var(--teal)" strokeWidth="2.2" className="er-flow" fill="none" />
+              </svg>
+            </div>
+          </section>
+
+          <section className="grid-3" style={{ marginBottom: 28 }}>
+            {t.features.map((f) => (
+              <div className="ds-card" key={f.title}>
+                <h3 style={{ marginTop: 0, color: "var(--indigo)" }}>{f.title}</h3>
+                <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.9rem" }}>{f.desc}</p>
+              </div>
+            ))}
+          </section>
+
+          <section style={{ marginBottom: 28 }}>
+            <h2>{t.templatesTitle}</h2>
+            <div className="grid-3">
+              {templates.map((tpl) => (
+                <div className="ds-card" key={tpl.name}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <strong className="mono" style={{ color: "var(--terracotta)" }}>{tpl.name}</strong>
+                    <button
+                      className="ds-btn"
+                      style={{ padding: "4px 10px", fontSize: "0.78rem" }}
+                      onClick={() => {
+                        setSelectedTpl(tpl.name);
+                        setView("app");
+                      }}
+                    >
+                      {lang === "fa" ? "اجرا" : "Try"}
+                    </button>
+                  </div>
+                  <div style={{ margin: "6px 0", fontWeight: 600 }}>{lang === "fa" ? tpl.title_fa : tpl.title_en}</div>
+                  <div className="mono" style={{ fontSize: "0.78rem", color: "var(--muted)" }}>{tpl.tables.join(" → ")}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="ds-card">
+            <h2 style={{ marginTop: 0 }}>{t.installTitle}</h2>
+            <pre className="code-box">
+{`pip install dadesaz
+dadesaz init
+dadesaz templates list
+dadesaz schema validate ./schema.yaml
+dadesaz generate --schema ./schema.yaml --count 10000 --seed 42 --format jsonl
+dadesaz export --input ./dataset.jsonl --format sql
+dadesaz inspect ./dataset.jsonl
+dadesaz benchmark`}
+            </pre>
+          </section>
+        </>
+      ) : (
+        <main style={{ paddingTop: 24 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 18 }}>
+            <div>
+              <h1 style={{ margin: 0, fontSize: "1.6rem" }}>{t.labTitle}</h1>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.86rem", color: online ? "var(--teal)" : "var(--terracotta)" }}>
+                <CheckCircle2 size={15} /> {online ? t.daemonOnline : t.daemonPreview}
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button className="ds-btn" onClick={() => handleDownload("jsonl")} disabled={!online}>
+                <Download size={15} /> {t.exportJsonl}
+              </button>
+              <button className="ds-btn ds-btn-accent" onClick={() => handleDownload("sql")} disabled={!online}>
+                <Download size={15} /> {t.exportSql}
+              </button>
+            </div>
+          </div>
+
+          <section className="ds-card" style={{ marginBottom: 20 }}>
+            <div className="grid-3" style={{ alignItems: "end" }}>
+              <label>
+                <div style={{ fontSize: "0.85rem", fontWeight: 600, marginBottom: 6 }}>{t.selectTemplate}</div>
+                <select
+                  value={selectedTpl}
+                  onChange={(e) => setSelectedTpl(e.target.value)}
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)", fontFamily: "inherit" }}
+                >
+                  {templates.map((tpl) => (
+                    <option key={tpl.name} value={tpl.name}>
+                      {tpl.name} — {lang === "fa" ? tpl.title_fa : tpl.title_en}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                <div style={{ fontSize: "0.85rem", fontWeight: 600, marginBottom: 6 }}>{t.rowCount}</div>
+                <input
+                  type="number"
+                  min={1}
+                  max={5000}
+                  value={count}
+                  onChange={(e) => setCount(Number(e.target.value) || 10)}
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)", fontFamily: "inherit" }}
+                />
+              </label>
+
+              <div style={{ display: "flex", gap: 10, alignItems: "end" }}>
+                <label style={{ flex: 1 }}>
+                  <div style={{ fontSize: "0.85rem", fontWeight: 600, marginBottom: 6 }}>{t.seedLabel}</div>
+                  <input
+                    type="number"
+                    value={seed}
+                    onChange={(e) => setSeed(Number(e.target.value) || 42)}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)", fontFamily: "inherit" }}
+                  />
+                </label>
+                <button className="ds-btn ds-btn-primary" onClick={handleGenerate} disabled={busy || !online}>
+                  <Play size={15} /> {t.generateBtn}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+            {tableNames.map((tn) => (
+              <button key={tn} className={`ds-btn ${activeTable === tn ? "ds-btn-primary" : ""}`} onClick={() => setActiveTable(tn)}>
+                <TableIcon size={14} /> <span className="mono">{tn}</span> ({tables[tn].length})
+              </button>
+            ))}
+          </div>
+
+          <div className="ds-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  {columns.map((col) => (
+                    <th key={col} className="mono">{col}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {currentRows.slice(0, 25).map((row, idx) => (
+                  <tr key={idx}>
+                    {columns.map((col) => {
+                      const val = row[col];
+                      const rendered = Array.isArray(val) || (typeof val === "object" && val !== null) ? JSON.stringify(val) : String(val ?? "NULL");
+                      return <td key={col} dir="auto">{rendered}</td>;
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </main>
+      )}
+    </div>
+  );
+}
