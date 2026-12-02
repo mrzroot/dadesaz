@@ -219,3 +219,38 @@ pre.code-box {
     animation: none;
   }
 }
+
+.sample-workshop { margin-block: clamp(1.5rem, 5vw, 4rem); }
+.sample-header { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .8rem 1.5rem; margin-block-end: 1.3rem; }
+.sample-header h1 { font-size: clamp(1.75rem, 4vw, 2.8rem); line-height: 1.2; margin: 0; }
+.sample-header p { color: var(--muted); max-width: 44rem; margin: .75rem 0 0; }
+.workshop-board { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; }
+.workshop-board aside { padding: 1rem; border-inline-end: 1px solid var(--border); background: var(--surface-alt); border-start-start-radius: 1rem; border-end-start-radius: 1rem; }
+.workshop-board select { display: block; width: 100%; min-height: 44px; margin-block: .4rem 1rem; border: 1px solid var(--border); border-radius: .5rem; color: var(--text); background: var(--surface); font: inherit; padding-inline: .4rem; }
+.workshop-tables { display: grid; gap: .45rem; }
+.workshop-tables .ds-btn { min-height: 44px; justify-content: flex-start; background: var(--surface); }
+.workshop-tables .ds-btn[aria-pressed="true"] { outline: 2px solid var(--indigo); outline-offset: -2px; }
+.workshop-tables .ds-btn > span { margin-inline-start: auto; color: var(--muted); }
+.workshop-records { min-width: 0; padding: 1rem; animation: sample-reveal 220ms ease-out; }
+.workshop-records h2 { margin-block: 0 .7rem; }
+.workshop-records .ds-table-wrap { max-width: 100%; }
+.workshop-relations h3 { display: flex; align-items: center; gap: .45rem; }
+.workshop-relations ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+.workshop-relations li { display: flex; justify-content: space-between; gap: .65rem; flex-wrap: wrap; background: var(--surface-alt); border-inline-start: 3px solid var(--teal); padding: .5rem .65rem; }
+.workshop-relations bdi { overflow-wrap: anywhere; }
+.sample-workshop :is(button, select, [tabindex]):focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; }
+@keyframes sample-reveal { from { opacity: .72; transform: translateY(.2rem); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 660px) {
+  .workshop-board { grid-template-columns: minmax(0, 1fr); }
+  .workshop-board aside { border-inline-end: 0; border-block-end: 1px solid var(--border); border-end-start-radius: 0; border-start-end-radius: 1rem; }
+  .workshop-tables { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .workshop-records { animation: none; } }
+
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="auto"] { color-scheme: light dark; }
+body { transition: background-color 200ms ease, color 200ms ease; }
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }
+
+:where(button, a, input, select, [tabindex]):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

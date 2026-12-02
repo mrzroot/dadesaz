@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import {
   CheckCircle2,
   Database,
@@ -12,6 +12,9 @@ import {
   Table as TableIcon,
 } from "lucide-react";
 import { dict, Lang } from "./i18n";
+
+const showcaseOnly = import.meta.env.VITE_SHOWCASE_ONLY === "true";
+const SampleWorkshop = lazy(() => import("./SampleWorkshop").then(({ SampleWorkshop }) => ({ default: SampleWorkshop })));
 
 interface TemplateSummary {
   name: string;
@@ -57,18 +60,17 @@ function DadesazLogo() {
 
 export function App() {
   const [lang, setLang] = useState<Lang>(() => {
-    const q = new URLSearchParams(window.location.search).get("lang");
-    if (q === "fa" || q === "en") return q;
-    const saved = localStorage.getItem("dadesaz_lang");
+    const saved = document.documentElement.lang;
     if (saved === "fa" || saved === "en") return saved;
     return /^fa/i.test(navigator.language || "") ? "fa" : "en";
   });
   const [theme, setTheme] = useState<"auto" | "light" | "dark">(() => {
-    const th = localStorage.getItem("dadesaz_theme");
-    return th === "light" || th === "dark" || th === "auto" ? th : "auto";
+    const value = document.documentElement.dataset.theme;
+    return value === "light" || value === "dark" ? value : "auto";
   });
   const [view, setView] = useState<"intro" | "app">("intro");
   const [online, setOnline] = useState(false);
+  const [operationError, setOperationError] = useState(false);
 
   const [templates, setTemplates] = useState<TemplateSummary[]>(FALLBACK_TEMPLATES);
   const [selectedTpl, setSelectedTpl] = useState("ecommerce");
@@ -83,21 +85,28 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
-    localStorage.setItem("dadesaz_lang", lang);
+    try { localStorage.setItem("mrz-lang", lang); } catch { /* browser storage unavailable */ }
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("lang") && url.searchParams.get("lang") !== lang) {
+      url.searchParams.set("lang", lang);
+      history.replaceState(history.state, "", url);
+    }
   }, [lang]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("dadesaz_theme", theme);
+    try { localStorage.setItem("mrz-theme", theme === "auto" ? "system" : theme); } catch { /* browser storage unavailable */ }
   }, [theme]);
 
   useEffect(() => {
+    if (showcaseOnly) return;
     (async () => {
       try {
         const res = await fetch("/api/templates");
         if (!res.ok) return;
         const json = await res.json();
-        setTemplates(json.templates || FALLBACK_TEMPLATES);
+        if (!Array.isArray(json.templates)) return;
+        setTemplates(json.templates);
         setOnline(true);
       } catch {
         setOnline(false);
@@ -107,21 +116,20 @@ export function App() {
 
   const handleGenerate = async () => {
     setBusy(true);
+    setOperationError(false);
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ template: selectedTpl, count, seed }),
       });
-      if (res.ok) {
-        const json = await res.json();
-        setTables(json.tables);
-        const first = Object.keys(json.tables)[0];
-        if (first) setActiveTable(first);
-        setOnline(true);
-      }
+      if (!res.ok) throw new Error("generation failed");
+      const json = await res.json();
+      setTables(json.tables);
+      const first = Object.keys(json.tables)[0];
+      if (first) setActiveTable(first);
     } catch {
-      setOnline(false);
+      setOperationError(true);
     } finally {
       setBusy(false);
     }
@@ -129,19 +137,23 @@ export function App() {
 
   const handleDownload = async (fmt: "jsonl" | "sql") => {
     if (!online) return;
-    const res = await fetch("/api/export", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ template: selectedTpl, count, seed, format: fmt }),
-    });
-    if (!res.ok) return;
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${selectedTpl}.${fmt}`;
-    a.click();
-    URL.revokeObjectURL(url);
+    setOperationError(false);
+    try {
+      const res = await fetch("/api/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ template: selectedTpl, count, seed, format: fmt }),
+      });
+      if (!res.ok) throw new Error("export failed");
+      const url = URL.createObjectURL(await res.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${selectedTpl}.${fmt}`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setOperationError(true);
+    }
   };
 
   const tableNames = Object.keys(tables);
@@ -168,10 +180,10 @@ export function App() {
           <a className="ds-btn" href="https://github.com/mrzroot/dadesaz" target="_blank" rel="noreferrer">
             GitHub
           </a>
-          <button className="ds-btn" onClick={() => setTheme(theme === "auto" ? "light" : theme === "light" ? "dark" : "auto")} aria-label="Toggle theme">
-            {theme === "light" ? <Sun size={16} /> : theme === "dark" ? <Moon size={16} /> : <span>Auto</span>}
+          <button className="ds-btn" onClick={() => setTheme(theme === "auto" ? "light" : theme === "light" ? "dark" : "auto")} aria-label={lang === "fa" ? `تغییر پوسته، حالت فعلی ${{ auto: "سیستم", light: "روشن", dark: "تیره" }[theme]}` : `Toggle theme, current ${theme === "auto" ? "system" : theme}`}>
+            {theme === "light" ? <Sun size={16} aria-hidden="true" /> : theme === "dark" ? <Moon size={16} aria-hidden="true" /> : <span>{lang === "fa" ? "سیستم" : "System"}</span>}
           </button>
-          <button className="ds-btn" dir="auto" onClick={() => setLang(lang === "fa" ? "en" : "fa")} aria-label="Toggle language">
+          <button className="ds-btn" dir="auto" onClick={() => setLang(lang === "fa" ? "en" : "fa")} aria-label={lang === "fa" ? "تغییر زبان به انگلیسی" : "Switch language to Persian"}>
             <Languages size={16} /> <bdi dir="auto">{lang === "fa" ? "English" : "فارسی"}</bdi>
           </button>
         </div>
@@ -259,7 +271,7 @@ export function App() {
 
           <section className="ds-card">
             <h2 style={{ marginTop: 0 }}>{t.installTitle}</h2>
-            <pre className="code-box">
+            <pre className="code-box" tabIndex={0} aria-label={t.installTitle}>
 {`pip install dadesaz
 dadesaz init
 dadesaz templates list
@@ -271,6 +283,10 @@ dadesaz benchmark`}
             </pre>
           </section>
         </>
+      ) : !online ? (
+        <Suspense fallback={<p role="status">{lang === "fa" ? "در حال بارگذاری نمونه" : "Loading sample"}</p>}>
+          <SampleWorkshop lang={lang} selectedTemplate={selectedTpl} onTemplate={setSelectedTpl} />
+        </Suspense>
       ) : (
         <main style={{ paddingTop: 24 }}>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 18 }}>
@@ -290,6 +306,7 @@ dadesaz benchmark`}
             </div>
           </div>
 
+          {operationError && <p role="alert">{lang === "fa" ? "عملیات انجام نشد. تنظیمات و دسترسی به سرویس محلی را بررسی کنید." : "The request failed. Check the settings and the local service."}</p>}
           <section className="ds-card" style={{ marginBottom: 20 }}>
             <div className="grid-3" style={{ alignItems: "end" }}>
               <label>
@@ -325,11 +342,11 @@ dadesaz benchmark`}
                   <input
                     type="number"
                     value={seed}
-                    onChange={(e) => setSeed(Number(e.target.value) || 42)}
+                    onChange={(e) => setSeed(e.target.valueAsNumber || 0)}
                     style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)", fontFamily: "inherit" }}
                   />
                 </label>
-                <button className="ds-btn ds-btn-primary" onClick={handleGenerate} disabled={busy || !online}>
+                <button className="ds-btn ds-btn-primary" onClick={handleGenerate} disabled={busy || count < 1 || count > 5000 || !Number.isInteger(count)}>
                   <Play size={15} /> {t.generateBtn}
                 </button>
               </div>
@@ -344,7 +361,7 @@ dadesaz benchmark`}
             ))}
           </div>
 
-          <div className="ds-table-wrap">
+          <div className="ds-table-wrap" tabIndex={0} role="region" aria-label={activeTable}>
             <table>
               <thead>
                 <tr>
