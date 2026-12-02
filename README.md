@@ -1,5 +1,7 @@
 # DADEHSAZ — Realistic Test Data. Zero Real Personal Data.
 
+[Project showcase](https://mrzroot.github.io/dadesaz/?lang=en)
+
 [فارسی (Persian README)](./README.fa.md)
 
 DADEHSAZ is a local-first Persian synthetic data factory built in Python 3.11+ with Pydantic, Faker, Typer, FastAPI, SQLite, and React/TypeScript.
