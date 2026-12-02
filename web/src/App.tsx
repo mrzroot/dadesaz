@@ -271,8 +271,12 @@ export function App() {
 
           <section className="ds-card">
             <h2 style={{ marginTop: 0 }}>{t.installTitle}</h2>
+            <p><a href="https://github.com/mrzroot/dadesaz/blob/main/docs/INSTALL.md">{lang === "fa" ? "راهنمای نصب و محیط مجازی پایتون" : "Installation and Python virtual environment guide"}</a></p>
             <pre className="code-box" tabIndex={0} aria-label={t.installTitle}>
-{`pip install dadesaz
+{`git clone https://github.com/mrzroot/dadesaz.git
+cd dadesaz
+python -m pip install -e .
+
 dadesaz init
 dadesaz templates list
 dadesaz schema validate ./schema.yaml
