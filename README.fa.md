@@ -1,4 +1,4 @@
-<p align="center"><img src=".github/assets/banner.svg" alt="داده‌ساز (DADEHSAZ) — داده آزمایشی واقعی. صفر داده شخصی واقعی." width="100%"></p>
+<p align="center"><a href="https://mrzroot.github.io/dadesaz/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/mrz-banner-dark.svg"><img src=".github/assets/mrz-banner-light.svg" alt="داده‌ساز (DADEHSAZ) — داده آزمایشی واقعی. صفر داده شخصی واقعی." width="100%"></picture></a></p>
 
 <p align="center">
   <a href="LICENSE"><img alt="مجوز Apache-2.0" src="https://img.shields.io/github/license/mrzroot/dadesaz?style=flat-square"></a>
